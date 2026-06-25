@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apple Style Floating Glass Navbar - Hover Lift</title>
+  <style>
+    /* Reset & Base Styling */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      background: #0f172a; 
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Floating Navbar Container (Dengan Efek Angkat & Zoom) */
+    .nav-container {
+      position: fixed;
+      bottom: 30px;
+      padding: 4px; 
+      background: rgba(255, 255, 255, 0.75); 
+      backdrop-filter: blur(25px) saturate(190%);
+      -webkit-backdrop-filter: blur(25px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 28px;
+      
+      /* Bayangan awal saat menempel di dasar */
+      box-shadow: 
+        0 4px 12px rgba(0, 0, 0, 0.08),
+        0 10px 25px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      
+      /* Menggunakan bezier kurva Apple untuk transisi angkat/zoom */
+      transform: translateY(0) scale(1);
+      transition: 
+        transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+        box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* --- EFEK ANGKAT & ZOOM (HOVER LIFT) --- */
+    .nav-container:hover {
+      /* Terangkat ke atas sejauh 6px dan membesar 3% */
+      transform: translateY(-6px) scale(1.03); 
+      
+      /* Bayangan melebar lembut menyimulasikan efek elevasi/jarak */
+      box-shadow: 
+        0 8px 24px rgba(0, 0, 0, 0.08),
+        0 24px 48px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    /* --- EFEK TEKAN SAAT DIKLIK (ACTIVE PRESS) --- */
+    .nav-container:active {
+      /* Sedikit turun saat ditekan untuk feedback taktil yang nyata */
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 
+        0 4px 12px rgba(0, 0, 0, 0.08),
+        0 12px 28px rgba(0, 0, 0, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    /* Menu List */
+    .nav-menu {
+      display: flex;
+      list-style: none;
+      position: relative;
+      margin: 0;
+      padding: 0;
+      gap: 2px;
+    }
+
+    .nav-item {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Link Dimensi */
+    .nav-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 82px;       
+      height: 52px;      
+      color: #3a3a3c;    
+      text-decoration: none;
+      font-size: 10px;   
+      font-weight: 600;
+      letter-spacing: -0.1px;
+      gap: 3px;          
+      transition: color 0.2s ease;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* Wrapper Icon & Badge */
+    .icon-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Ukuran Icon */
+    .nav-icon {
+      width: 20px;       
+      height: 20px;
+      fill: none;
+      stroke: #3a3a3c;
+      stroke-width: 2.2; 
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Warna Aktif */
+    .nav-item.active .nav-icon {
+      stroke: #007aff;  
+    }
+
+    .nav-item.active .nav-link {
+      color: #007aff;
+    }
+
+    /* Badge Notifikasi */
+    .badge {
+      position: absolute;
+      top: -3px;
+      right: -8px;
+      background-color: #ff3b30;
+      color: #ffffff;
+      font-size: 8px;
+      font-weight: bold;
+      padding: 1px 4px;
+      border-radius: 8px;
+      min-width: 13px;
+      text-align: center;
+      line-height: 1;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      pointer-events: none;
+    }
+
+    .badge.blue {
+      background-color: #007aff;
+    }
+
+    /* Smooth Indicator */
+    .nav-indicator {
+      position: absolute;
+      top: 4px; 
+      bottom: 4px;
+      left: 0;
+      background: rgba(255, 255, 255, 0.95); 
+      border-radius: 24px; 
+      z-index: 1;
+      transition: 
+        left 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+        width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+      pointer-events: none;
+      box-shadow: 
+        0 2px 6px rgba(0, 0, 0, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    /* --- ANIMASI SUBTEL --- */
+
+    /* Efek Tekanan Tipis pada Indikator */
+    @keyframes indicator-subtle-squish {
+      0% {
+        transform: scale(1);
+      }
+      40% {
+        transform: scale(0.96, 0.96); 
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .animate-squish {
+      animation: indicator-subtle-squish 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Efek Pembesaran Lembut pada Ikon */
+    @keyframes icon-subtle-pop {
+      0% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.08); 
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .animate-pop {
+      animation: icon-subtle-pop 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Navbar -->
+  <nav class="nav-container">
+    <div class="nav-indicator"></div>
+    <ul class="nav-menu">
+      <li class="nav-item active">
+        <a class="nav-link">
+          <div class="icon-wrapper">
+            <svg class="nav-icon" viewBox="0 0 24 24">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span class="badge blue">14</span>
+          </div>
+          <span class="nav-label">Chats</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link">
+          <div class="icon-wrapper">
+            <svg class="nav-icon" viewBox="0 0 24 24">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span class="badge" style="width: 6px; height: 6px; min-width: unset; padding: 0; top: -1px; right: -2px;"></span>
+          </div>
+          <span class="nav-label">Contacts</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link">
+          <div class="icon-wrapper">
+            <svg class="nav-icon" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </div>
+          <span class="nav-label">Settings</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link">
+          <div class="icon-wrapper">
+            <svg class="nav-icon" viewBox="0 0 24 24">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </div>
+          <span class="nav-label">Profile</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <script>
+    const container = document.querySelector('.nav-container');
+    const items = document.querySelectorAll('.nav-item');
+    const indicator = document.querySelector('.nav-indicator');
+
+    function updateIndicator(targetElement) {
+      if (!targetElement) return;
+      
+      const itemRect = targetElement.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+      
+      const leftPosition = itemRect.left - containerRect.left;
+      
+      indicator.style.left = `${leftPosition}px`;
+      indicator.style.width = `${itemRect.width}px`;
+    }
+
+    const initialActive = document.querySelector('.nav-item.active');
+    updateIndicator(initialActive);
+
+    items.forEach((item) => {
+      item.addEventListener('mouseenter', () => {
+        updateIndicator(item);
+      });
+
+      item.addEventListener('click', function() {
+        items.forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+        updateIndicator(this);
+
+        // A. Pemicu Tekan Tipis pada Indikator
+        indicator.classList.remove('animate-squish');
+        void indicator.offsetWidth; 
+        indicator.classList.add('animate-squish');
+
+        // B. Pemicu Pembesaran Lembut pada Ikon
+        const icon = this.querySelector('.nav-icon');
+        icon.classList.remove('animate-pop');
+        void icon.offsetWidth; 
+        icon.classList.add('animate-pop');
+      });
+    });
+
+    container.addEventListener('mouseleave', () => {
+      const currentActive = document.querySelector('.nav-item.active');
+      updateIndicator(currentActive);
+    });
+
+    window.addEventListener('resize', () => {
+      const currentActive = document.querySelector('.nav-item.active');
+      updateIndicator(currentActive);
+    });
+
+    // Reset kelas animasi setelah selesai dijalankan
+    indicator.addEventListener('animationend', () => {
+      indicator.classList.remove('animate-squish');
+    });
+
+    items.forEach(item => {
+      const icon = item.querySelector('.nav-icon');
+      icon.addEventListener('animationend', () => {
+        icon.classList.remove('animate-pop');
+      });
+    });
+  </script>
+</body>
+</html>
